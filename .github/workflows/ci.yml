@@ -50,9 +50,20 @@ jobs:
       - run: pytest -v
 
   docker:
-    name: Docker build
+    name: Docker compose smoke test
     runs-on: ubuntu-latest
     needs: [unit]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t url-shortener .
+      - name: Start the stack on a fresh database
+        run: docker compose up -d --build --wait
+      - name: Create, redirect, stats
+        run: |
+          set -e
+          code=$(curl -sf localhost:8000/api/links -H 'content-type: application/json'                    -d '{"url":"https://example.com/ci"}' | python3 -c 'import json,sys; print(json.load(sys.stdin)["code"])')
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/$code)" = "302"
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8000/nope-$code)" = "404"
+          curl -sf localhost:8000/api/links/$code/stats
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs
