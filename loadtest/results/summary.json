@@ -1,0 +1,30 @@
+[
+  {
+    "mode": "cache_on",
+    "total_rps": 875.2,
+    "redirects": 49649,
+    "redirect_rps": 833.1,
+    "redirect_p50_ms": 42.0,
+    "redirect_p95_ms": 83.0,
+    "redirect_p99_ms": 110.0,
+    "create_p95_ms": 140.0,
+    "failures": 0,
+    "cache_hit_ratio": 0.9895,
+    "db_code_lookups": 522,
+    "db_lookups_per_1k_redirects": 10.5
+  },
+  {
+    "mode": "cache_off",
+    "total_rps": 764.1,
+    "redirects": 43225,
+    "redirect_rps": 722.2,
+    "redirect_p50_ms": 60.0,
+    "redirect_p95_ms": 130.0,
+    "redirect_p99_ms": 190.0,
+    "create_p95_ms": 190.0,
+    "failures": 0,
+    "cache_hit_ratio": 0.0,
+    "db_code_lookups": 42889,
+    "db_lookups_per_1k_redirects": 992.2
+  }
+]
