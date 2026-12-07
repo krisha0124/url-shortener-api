@@ -4,10 +4,12 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response, status
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 from sqlalchemy import desc, func, select
 from sqlalchemy.exc import IntegrityError
@@ -46,6 +48,15 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="URL Shortener", version="1.0.0", lifespan=lifespan)
+
+# Dashboard. Registered before the catch-all /{code} redirect; "static" is also a reserved alias.
+STATIC_DIR = Path(__file__).parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/", include_in_schema=False)
+async def ui() -> FileResponse:
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 # ---------------------------------------------------------------- helpers

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Short Links</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b64be'/%3E%3Cpath d='M13 19l6-6M11 15l-2 2a4 4 0 0 0 6 6l2-2M21 17l2-2a4 4 0 0 0-6-6l-2 2' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/base.css">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 32 32"><path d="M13 19l6-6M11 15l-2 2a4 4 0 0 0 6 6l2-2M21 17l2-2a4 4 0 0 0-6-6l-2 2" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      </div>
+      <div>Short Links<small>Shorten, share and track links</small></div>
+    </div>
+    <div class="spacer"></div>
+    <span class="badge neutral hide-sm" id="health-badge">Checking service…</span>
+    <a class="btn ghost sm hide-sm" href="/docs" target="_blank" rel="noopener">API docs</a>
+    <button class="btn icon-btn ghost" id="theme-toggle" type="button"></button>
+  </header>
+
+  <main class="page stack">
+    <!-- ============================== CREATE ============================== -->
+    <form class="card create" id="create-form" autocomplete="off" novalidate>
+      <h1 class="create-title">Shorten a link</h1>
+      <div class="create-row">
+        <label class="field grow">
+          <span>Long URL</span>
+          <input type="url" id="url" placeholder="https://example.com/a/very/long/link?with=tracking" required>
+        </label>
+        <button class="btn primary create-btn" id="create-btn" type="submit">Shorten</button>
+      </div>
+      <div class="options">
+        <label class="field">
+          <span>Custom alias <em class="muted">(optional)</em></span>
+          <div class="prefixed">
+            <span class="prefix" id="alias-prefix">localhost/</span>
+            <input type="text" id="alias" placeholder="my-launch" maxlength="32" pattern="[A-Za-z0-9_\-]{3,32}" aria-describedby="alias-hint">
+          </div>
+          <div class="hint" id="alias-hint">3–32 letters, numbers, - or _</div>
+        </label>
+        <label class="field">
+          <span>Expires</span>
+          <select id="expiry">
+            <option value="">Never</option>
+            <option value="3600">In 1 hour</option>
+            <option value="86400">In 1 day</option>
+            <option value="604800">In 7 days</option>
+            <option value="2592000">In 30 days</option>
+            <option value="custom">On a date…</option>
+          </select>
+        </label>
+        <label class="field" id="expiry-at-field" hidden>
+          <span>Expiry date and time</span>
+          <input type="datetime-local" id="expiry-at">
+        </label>
+      </div>
+      <div class="hint error" id="create-error" role="alert" hidden></div>
+      <div class="hint" id="quota" aria-live="polite"></div>
+
+      <div id="created" hidden></div>
+    </form>
+
+    <!-- ============================== LINKS + DETAILS ============================== -->
+    <div class="grid cols-main-side wide-side">
+      <section class="card">
+        <div class="card-head">
+          <div><h2>Your links</h2><p class="card-sub">Links created in this browser · click counts refresh every few seconds</p></div>
+          <form class="lookup" id="lookup-form" autocomplete="off">
+            <input type="text" id="lookup" placeholder="Look up any code" aria-label="Short code to look up">
+            <button class="btn sm" type="submit">View</button>
+          </form>
+        </div>
+        <div id="links"></div>
+      </section>
+
+      <section class="card" id="details" aria-live="polite"></section>
+    </div>
+  </main>
+
+  <footer class="footer muted small" id="footer"></footer>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

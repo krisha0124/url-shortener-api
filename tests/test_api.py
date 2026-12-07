@@ -156,3 +156,20 @@ def test_works_without_cache(make_client):
 def test_health(client):
     body = client.get("/health").json()
     assert body["status"] == "ok" and body["redis"] is True
+
+
+def test_dashboard_is_served(client):
+    page = client.get("/")
+    assert page.status_code == 200 and "text/html" in page.headers["content-type"]
+    assert 'src="/static/app.js"' in page.text
+    for asset in ("app.js", "ui.js", "base.css", "app.css"):
+        assert client.get(f"/static/{asset}").status_code == 200
+    # the catch-all redirect still owns single-segment paths, and "static" can't be claimed as an alias
+    assert client.get("/static", follow_redirects=False).status_code == 404
+    assert create(client, custom_alias="static").status_code == 422
+
+
+def test_rate_limit_headers_exposed_to_dashboard(make_client):
+    client = make_client(create_bucket_capacity=3, create_bucket_rate=0.001)
+    r = create(client)
+    assert r.headers["x-ratelimit-limit"] == "3" and r.headers["x-ratelimit-remaining"] == "2"

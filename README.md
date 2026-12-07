@@ -13,6 +13,21 @@ GET /{code} ─┤                                          ├─► Redis cach
                      click event ─► in-memory queue ─► background batch insert (clicks + counters)
 ```
 
+## Dashboard
+
+`docker compose up --build`, then open `http://localhost:8000/`.
+
+![Short Links dashboard: creating a link, the links list and per-link analytics](docs/screenshots/dashboard.png)
+
+- **Shorten a link:** optional custom alias and expiry (1 hour to 30 days, or a specific date). Validation errors, taken aliases (409) and rate limiting (429 with the retry time) all show friendly messages. The remaining create allowance is read from the `X-RateLimit-*` headers.
+- **Your links:** every link created in the browser, with click counts that refresh every 5 seconds and the expiry status. Each link can be copied or deleted; the delete token is kept in the browser's local storage.
+- **Analytics:** total clicks, the last 7 days and the busiest day, a 30-day clicks-per-day chart, and top referrers. Any code can be looked up, not only your own.
+- **Service status:** whether Redis is connected. If it isn't, redirects are served from Postgres.
+
+In the screenshot, the earlier days of clicks were backfilled into the local database. Today's clicks are real redirects with different `Referer` headers.
+
+The UI is plain HTML, CSS and JavaScript in `app/static/` with no build step. `static` is a reserved alias, so it can't shadow the dashboard's files.
+
 ## Features
 
 - **Short codes:** random 7-character base62 codes (62⁷ ≈ 3.5 trillion), generated with `secrets`. Unlike sequential IDs, they can't be enumerated. A unique constraint on `code` detects collisions, and creation retries with a new code up to 5 times. Tests cover both a forced collision and running out of attempts.
@@ -28,6 +43,7 @@ GET /{code} ─┤                                          ├─► Redis cach
 
 | Method | Path | |
 |---|---|---|
+| `GET` | `/` | The dashboard |
 | `POST` | `/api/links` | Create a link: `{"url", "custom_alias"?, "expires_in_seconds"? \| "expires_at"?}` → 201 |
 | `GET` | `/{code}` | 302 redirect, or 404 / 410 / 429. The `X-Cache: HIT\|MISS` header shows the cache result. |
 | `GET` | `/api/links/{code}` | Link metadata and click count |
@@ -52,7 +68,7 @@ curl -si localhost:8000/launch | head -3
 docker compose up --build        # Postgres + Redis + API on :8000
 ```
 
-Ports can be changed with `API_PORT`, `DB_PORT` and `REDIS_PORT`. Other settings are in `app/config.py` and can be set as environment variables (see `.env.example`).
+Ports can be changed with `API_PORT`, `DB_PORT` and `REDIS_PORT`. `BASE_URL`, which is used to build short links, follows `API_PORT` unless you set it. Other settings are in `app/config.py` and can be set as environment variables (see `.env.example`).
 
 ## Tests
 
